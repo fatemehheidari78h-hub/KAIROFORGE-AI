@@ -1,0 +1,17 @@
+{
+  "name": "kairoforge-ai-ultra",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "web:build": "vite build",
+    "android:init": "npx cap add android",
+    "android:sync": "npm run web:build && npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {"@capacitor/android":"^7.4.3", "@capacitor/core":"^7.4.3", "@capacitor/cli":"^7.4.3", "bcryptjs":"^3.0.2", "better-sqlite3":"^12.2.0", "express":"^5.1.0", "jsonwebtoken":"^9.0.2"},
+  "devDependencies": {"vite":"^6.3.5"}
+}
