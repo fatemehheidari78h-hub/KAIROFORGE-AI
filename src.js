@@ -47,7 +47,7 @@ function shell(content) {
     <div class="layout">
       <aside class="side">
         ${[['home','⌂ الرئيسية'],['chat','✦ Gemini'],['tools','▦ الأدوات'],['chats','◷ المحادثات'],['account','♙ حسابي'], ...(me?.role === 'developer' ? [['admin','⚙ لوحة المطور']] : [])].map(([id,label]) => `<button class="nav ${page === id ? 'active' : ''}" onclick="go('${id}')">${label}</button>`).join('')}
-        <button class="nav" onclick="logout()">↪ تسجيل الخروج</button>
+        ${me?.role === 'guest' ? '<button class="nav" onclick="auth()">↪ تسجيل الدخول / إنشاء حساب</button>' : '<button class="nav" onclick="logout()">↪ تسجيل الخروج</button>'}
       </aside>
       <main class="main">${content}</main>
     </div>
@@ -166,6 +166,12 @@ function chat(study = false, mode = study ? 'study' : 'chat') {
 }
 
 async function sendPrompt(mode) {
+  if (me?.role === 'guest') {
+    const log = document.querySelector('#chatlog');
+    log.innerHTML += '<div class="bubble ai">للاستخدام الحقيقي لخدمة Gemini يلزم تسجيل حساب. يمكنك إنشاء حساب من قائمة جانبية.</div>';
+    document.querySelector('#prompt').value = '';
+    return;
+  }
   const prompt = document.querySelector('#prompt').value.trim();
   if (!prompt) return;
   const fileInput = document.querySelector('#questionFile');
@@ -204,6 +210,10 @@ async function sendPrompt(mode) {
 
 async function conversationsPage() {
   page = 'chats';
+  if (me?.role === 'guest') {
+    shell(`<div class="panel"><h2>سجل المحادثات</h2><p class="muted">المحادثات تُحفظ بعد تسجيل الدخول.</p><button class="btn" onclick="auth()">تسجيل الدخول / إنشاء حساب</button></div>`);
+    return;
+  }
   try {
     const data = await api('conversations', null, 'GET');
     conversations = data.conversations;
@@ -227,6 +237,10 @@ async function openConversation(id) {
 
 async function account() {
   page = 'account';
+  if (me?.role === 'guest') {
+    shell(`<div class="panel"><h2>حسابي الشخصي</h2><p class="muted">أنت تستخدم وضع الضيف. سجّل الدخول لحفظ المحادثات والنقاط والحساب.</p><button class="btn" onclick="auth()">تسجيل الدخول / إنشاء حساب</button></div>`);
+    return;
+  }
   let activity = [];
   try { activity = (await api('me/activity', null, 'GET')).transactions; } catch {}
   shell(`<div class="panel"><h2>حسابي الشخصي</h2><p>الاسم: ${escapeHtml(me.name || '')}</p><p>البريد: ${escapeHtml(me.email || '')}</p><p>النقاط: ⭐ ${me.points ?? 0}</p></div>
@@ -272,7 +286,11 @@ function shellTools() {
 }
 
 (async () => {
-  if (!token) return auth();
+  if (!token) {
+    me = { id: null, name: 'ضيف', email: '', points: 0, role: 'guest' };
+    home();
+    return;
+  }
   try {
     me = (await api('me', null, 'GET')).user;
     home();
