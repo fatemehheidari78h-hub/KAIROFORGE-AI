@@ -1,19 +1,236 @@
-const app=document.querySelector('#app');const apiBase=(import.meta.env.VITE_API_URL||'').replace(/\/$/,'');let token=localStorage.getItem('kf_token')||'';let me=null;let page='home';
-const tools=[['💬','محادثة Gemini','اسأل أي سؤال'],['🎬','صناعة الفيديو','حوّل وصفك إلى فكرة فيديو'],['🖼️','إنشاء الصور','أفكار وتصاميم بالذكاء الاصطناعي'],['📁','تحليل الملفات','اسأل عن PDF وملفاتك'],['🎙️','الصوت','تفريغ وترجمة النصوص الصوتية'],['💻','مساعد البرمجة','كتابة وتصحيح الأكواد'],['🎓','مدرستي الذكية','حل وشرح مسائل جميع المواد'],['🌍','الترجمة','ترجمة وشرح متعدد اللغات'],['✍️','الكتابة','مقالات وأبحاث وسير ذاتية']];
-function shell(content){app.innerHTML=`<div class="app"><header class="top"><div class="brand">♛ KAIROFORGE <b>AI</b></div><div class="userpill">⭐ ${me?.name||'حسابي'}</div></header><div class="layout"><aside class="side">${[['home','⌂ الرئيسية'],['chat','✦ Gemini'],['study','🎓 مدرستي'],['video','🎬 الفيديو'],['tools','▦ الأدوات'],['account','♙ حسابي']].map(([id,t])=>`<button class="nav ${page===id?'active':''}" onclick="go('${id}')">${t}</button>`).join('')}<button class="nav" onclick="logout()">↪ تسجيل الخروج</button></aside><main class="main">${content}</main></div><div class="footer">KAIROFORGE AI ULTRA • منصة الذكاء الاصطناعي والتعلّم</div></div>`}
-function home(){page='home';shell(`<section class="hero"><span class="badge">منصة ذكاء اصطناعي متكاملة</span><h1>أهلاً ${me.name||'بك'} 👋</h1><p>اصنع، تعلّم، حلّل، وابتكر — أدواتك الذكية في مكان واحد.</p><button class="btn" onclick="go('chat')">ابدأ المحادثة ←</button></section><div class="stats"><div class="panel stat"><small>رصيدك</small><strong>⭐ ${me.points??0}</strong></div><div class="panel stat"><small>حسابك</small><strong>نشط</strong></div><div class="panel stat"><small>الخطة</small><strong>مجانية</strong></div></div><h2 class="section-title">اكتشف أدواتك</h2><div class="tiles">${tools.map((t,i)=>`<div class="tile" onclick="${i===0?"go('chat')":i===6?"go('study')":i===1?"go('video')":"toolInfo('"+t[1]+"')"}"><div class="emoji">${t[0]}</div><h3>${t[1]}</h3><p>${t[2]}</p></div>`).join('')}</div>`)}
-function auth(){app.innerHTML=`<div class="authwrap"><div class="authbox"><div class="brand">♛ KAIROFORGE <b>AI</b></div><h1>مرحباً بك في عالم الذكاء</h1><p class="muted">سجّل دخولك أو أنشئ حساباً جديداً</p><input id="name" class="input" placeholder="الاسم (للتسجيل الجديد)"><input id="email" class="input" type="email" placeholder="البريد الإلكتروني"><input id="password" class="input" type="password" placeholder="كلمة المرور"><div class="row"><button class="btn" onclick="authAction('register')">إنشاء حساب</button><button class="btn alt" onclick="authAction('login')">تسجيل الدخول</button></div><p id="msg" class="notice">كلمة المرور يجب أن تكون 8 أحرف على الأقل.</p></div></div>`}
-async function authAction(action){let body={name:document.querySelector('#name').value,email:document.querySelector('#email').value,password:document.querySelector('#password').value};try{let r=await fetch(apiBase+'/api/auth/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let d=await r.json();if(!r.ok)throw Error(d.error||'تعذر تسجيل الدخول');token=d.token;localStorage.setItem('kf_token',token);me=d.user;home()}catch(e){document.querySelector('#msg').textContent=e.message}}
-async function api(path,body){let r=await fetch(apiBase+'/api/'+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});let d=await r.json();if(!r.ok)throw Error(d.error||'حدث خطأ');return d}
-function chat(study=false){page=study?'study':'chat';let subjects=['الرياضيات','الفيزياء','الكيمياء','الأحياء','اللغة العربية','اللغة الإنجليزية','التاريخ','الجغرافيا','الحاسوب','العلوم العامة','مواد أخرى'];shell(`<div class="panel"><h2>${study?'🎓 مدرستي الذكية':'✦ محادثة Gemini'}</h2><p class="muted">${study?'اختر المادة والمرحلة، واكتب السؤال أو ارفع صورة له للحصول على شرح تدريجي.':'اسأل، ناقش، تعلّم، واطلب المساعدة في أي موضوع.'}</p>${study?`<div class="row"><select id="subject" class="input">${subjects.map(x=>`<option>${x}</option>`).join('')}</select><select id="level" class="input"><option>ابتدائي</option><option>متوسط</option><option>إعدادي</option><option>ثانوي</option><option>جامعي</option></select></div><label class="filelabel">📷 أرفق صورة السؤال <input id="questionFile" type="file" accept="image/*" hidden></label>`:''}<div id="chatlog" class="chatlog"><div class="bubble ai">${study?'أهلاً بك! أرسل المسألة وسأشرح طريقة الحل خطوة بخطوة، مع توضيح القوانين.':'أهلاً! أنا مساعدك الذكي. كيف أقدر أساعدك اليوم؟'}</div></div><textarea id="prompt" placeholder="${study?'اكتب المسألة أو السؤال هنا...':'اكتب رسالتك هنا...'}"></textarea><button class="btn" onclick="sendPrompt(${study})">إرسال السؤال ←</button><p class="notice">قد تحتاج الإجابات إلى مراجعة، خصوصاً في المسائل الدراسية والحقائق المهمة.</p></div>`)}
-async function sendPrompt(study){let prompt=document.querySelector('#prompt').value.trim();if(!prompt)return;let log=document.querySelector('#chatlog');log.innerHTML+=`<div class="bubble me">${escapeHtml(prompt)}</div><div class="bubble ai" id="wait">جاري التفكير...</div>`;document.querySelector('#prompt').value='';try{let d=await api('ai/chat',{prompt,mode:study?'study':'chat',subject:study?document.querySelector('#subject').value:'',level:study?document.querySelector('#level').value:''});document.querySelector('#wait').textContent=d.text;me=d.user||me;log.scrollTop=log.scrollHeight}catch(e){document.querySelector('#wait').textContent=e.message}}
-function video(){page='video';shell(`<div class="panel"><h2>🎬 استوديو صناعة الفيديو</h2><p class="muted">اكتب وصف المشهد وحدد النمط والمدة، ثم أرسل طلبك إلى مزود الفيديو المتصل بالسيرفر.</p><textarea id="vidprompt" placeholder="مثال: مشهد سينمائي لمدينة مستقبلية وقت الغروب، حركة كاميرا بطيئة..."></textarea><div class="row"><select id="style" class="input"><option>سينمائي</option><option>واقعي</option><option>أنمي</option><option>إعلاني</option><option>تعليمي</option></select><select id="duration" class="input"><option value="5">5 ثوانٍ</option><option value="10">10 ثوانٍ</option><option value="15">15 ثانية</option></select></div><button class="btn" onclick="requestVideo()">إنشاء طلب الفيديو</button><p id="vidmsg" class="notice">إنشاء الفيديو فعلياً يتطلب إضافة مفتاح API لمزود فيديو يدعم التوليد؛ لن ندّعي إنتاج فيديو قبل اكتمال الربط.</p></div>`)}
-async function requestVideo(){let msg=document.querySelector('#vidmsg');try{let d=await api('ai/video',{prompt:document.querySelector('#vidprompt').value,style:document.querySelector('#style').value,duration:document.querySelector('#duration').value});msg.textContent=d.message}catch(e){msg.textContent=e.message}}
-function toolsPage(){page='tools';shell(`<h2 class="section-title">مركز الأدوات الذكية</h2><div class="tiles">${tools.map(t=>`<div class="tile" onclick="toolInfo('${t[1]}')"><div class="emoji">${t[0]}</div><h3>${t[1]}</h3><p>${t[2]}</p></div>`).join('')}</div>`)}
-function toolInfo(name){page='tools';shell(`<div class="panel"><h2>${name}</h2><p>هذه الخدمة موجودة ضمن خطة المنصة، ويجري تفعيلها عند ربط مزودها المناسب ومفتاح API الخاص بها.</p><p class="notice">بعض الخدمات مثل توليد الفيديو والصوت والصور تحتاج مزوداً متخصصاً؛ لا يتم تفعيلها بمجرد ظهور الزر.</p><button class="btn" onclick="go('tools')">العودة للأدوات</button></div>`)}
-function account(){page='account';shell(`<div class="panel"><h2>حسابي الشخصي</h2><p>الاسم: ${escapeHtml(me.name||'')}</p><p>البريد: ${escapeHtml(me.email||'')}</p><p>النقاط: ⭐ ${me.points??0}</p><p class="muted">إدارة الحساب واستعادة كلمة المرور يمكن استكمالهما بعد إعداد خدمة البريد.</p></div>`)}
-function go(p){if(p==='home')home();else if(p==='chat')chat(false);else if(p==='study')chat(true);else if(p==='video')video();else if(p==='tools')toolsPage();else if(p==='account')account()};function logout(){localStorage.removeItem('kf_token');token='';me=null;auth()}function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-(async()=>{if(!token)return auth();try{let r=await fetch(apiBase+'/api/me',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error();let d=await r.json();me=d.user;home()}catch{logout()}})();
+const app = document.querySelector('#app');
+const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+let token = localStorage.getItem('kf_token') || '';
+let me = null;
+let page = 'home';
+let conversations = [];
 
-// Expose UI handlers used by inline controls.
-Object.assign(globalThis, { go, logout, authAction, sendPrompt, requestVideo, toolInfo });
+const tools = [
+  ['💬', 'محادثة Gemini', 'chat'],
+  ['🖊️', 'الكتابة وإعادة الصياغة', 'writing'],
+  ['🌍', 'الترجمة', 'translate'],
+  ['📄', 'تلخيص النصوص', 'summarize'],
+  ['💻', 'مساعد البرمجة', 'code'],
+  ['🎓', 'مدرستي الذكية', 'study']
+];
+
+async function api(path, body, method = 'POST') {
+  let response;
+  try {
+    response = await fetch(apiBase + '/api/' + path, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: 'Bearer ' + token } : {})
+      },
+      ...(body && method !== 'GET' ? { body: JSON.stringify(body) } : {})
+    });
+  } catch {
+    throw new Error('لا يمكن الاتصال بالسيرفر. تحقق من الإنترنت وعنوان الخادم.');
+  }
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) throw new Error('استجابة الخادم ليست JSON. تحقق من رابط الـ API.');
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'حدث خطأ');
+  return data;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+}
+
+function shell(content) {
+  app.innerHTML = `<div class="app">
+    <header class="top"><div class="brand">♛ KAIROFORGE <b>AI</b></div><div class="userpill">⭐ ${me?.points ?? 0} · ${escapeHtml(me?.name || 'حسابي')}</div></header>
+    <div class="layout">
+      <aside class="side">
+        ${[['home','⌂ الرئيسية'],['chat','✦ Gemini'],['tools','▦ الأدوات'],['chats','◷ المحادثات'],['account','♙ حسابي'], ...(me?.role === 'developer' ? [['admin','⚙ لوحة المطور']] : [])].map(([id,label]) => `<button class="nav ${page === id ? 'active' : ''}" onclick="go('${id}')">${label}</button>`).join('')}
+        <button class="nav" onclick="logout()">↪ تسجيل الخروج</button>
+      </aside>
+      <main class="main">${content}</main>
+    </div>
+    <div class="footer">KAIROFORGE AI ULTRA • منصة الذكاء الاصطناعي والتعلّم</div>
+  </div>`;
+}
+
+function home() {
+  page = 'home';
+  shell(`<section class="hero"><span class="badge">منصة ذكاء اصطناعي متكاملة</span><h1>أهلاً ${escapeHtml(me.name || 'بك')} 👋</h1><p>اصنع، تعلّم، حلّل، وابتكر — أدواتك الذكية في مكان واحد.</p><button class="btn" onclick="go('chat')">ابدأ المحادثة ←</button></section>
+    <div class="stats"><div class="panel stat"><small>الرصيد</small><strong>⭐ ${me.points ?? 0}</strong></div><div class="panel stat"><small>الحساب</small><strong>${me.role === 'developer' ? 'مطوّر' : 'نشط'}</strong></div><div class="panel stat"><small>الخطة</small><strong>AI</strong></div></div>
+    <h2 class="section-title">أدواتك الذكية</h2><div class="tiles">${tools.map(([emoji,label,mode]) => `<div class="tile" onclick="openTool('${mode}')"><div class="emoji">${emoji}</div><h3>${label}</h3><p>تعمل عبر Gemini من السيرفر الآمن</p></div>`).join('')}</div>`);
+}
+
+function auth() {
+  app.innerHTML = `<div class="authwrap"><div class="authbox"><div class="brand">♛ KAIROFORGE <b>AI</b></div><h1>مرحباً بك في عالم الذكاء</h1><p class="muted">سجّل دخولك أو أنشئ حساباً جديداً</p>
+    <input id="name" class="input" placeholder="الاسم (للتسجيل الجديد)" autocomplete="name">
+    <input id="email" class="input" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+    <input id="password" class="input" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+    <div class="row"><button class="btn" onclick="authAction('register')">إنشاء حساب</button><button class="btn alt" onclick="authAction('login')">تسجيل الدخول</button></div>
+    <button class="btn alt" style="width:100%;margin-top:8px" onclick="forgotPassword()">استعادة كلمة المرور</button>
+    <p id="msg" class="notice"></p></div></div>`;
+}
+
+async function authAction(action) {
+  const body = { name: document.querySelector('#name').value, email: document.querySelector('#email').value, password: document.querySelector('#password').value };
+  try {
+    const data = await api('auth/' + action, body);
+    token = data.token;
+    localStorage.setItem('kf_token', token);
+    me = data.user;
+    home();
+  } catch (error) {
+    document.querySelector('#msg').textContent = error.message;
+  }
+}
+
+async function forgotPassword() {
+  const email = document.querySelector('#email').value;
+  try {
+    await api('auth/forgot-password', { email });
+    document.querySelector('#msg').textContent = 'إذا كان مزود البريد مفعلاً، ستصل تعليمات الاستعادة إلى بريدك.';
+  } catch (error) {
+    document.querySelector('#msg').textContent = error.message;
+  }
+}
+
+async function logout() {
+  try { await api('auth/logout', {}, 'POST'); } catch {}
+  localStorage.removeItem('kf_token');
+  token = '';
+  me = null;
+  auth();
+}
+
+function openTool(mode) {
+  if (mode === 'chat') return chat();
+  chat(false, mode);
+}
+
+function chat(study = false, mode = study ? 'study' : 'chat') {
+  page = mode === 'study' ? 'study' : 'chat';
+  const title = tools.find((item) => item[2] === mode)?.[1] || 'محادثة Gemini';
+  shell(`<div class="panel"><h2>✦ ${escapeHtml(title)}</h2>
+    ${mode === 'study' ? `<div class="row"><input id="subject" class="input" placeholder="المادة"><select id="level" class="input"><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option><option>جامعي</option></select></div>` : ''}
+    <label class="filelabel">📎 إرفاق صورة أو PDF (حتى 8 ميغابايت)<input id="questionFile" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" hidden></label>
+    <div id="chatlog" class="chatlog"><div class="bubble ai">أهلاً! كيف أقدر أساعدك؟</div></div>
+    <textarea id="prompt" placeholder="اكتب طلبك هنا..."></textarea>
+    <button class="btn" onclick="sendPrompt('${mode}')">إرسال ←</button><p class="notice">يخصم طلب واحد نقطة واحدة من الرصيد.</p></div>`);
+}
+
+async function sendPrompt(mode) {
+  const prompt = document.querySelector('#prompt').value.trim();
+  if (!prompt) return;
+  const fileInput = document.querySelector('#questionFile');
+  let attachment = null;
+  if (fileInput?.files?.[0]) {
+    const file = fileInput.files[0];
+    if (file.size > 8 * 1024 * 1024) {
+      alert('حجم الملف يتجاوز 8 ميغابايت.');
+      return;
+    }
+    const data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    attachment = { mimeType: file.type, data };
+  }
+  const log = document.querySelector('#chatlog');
+  log.innerHTML += `<div class="bubble me">${escapeHtml(prompt)}</div><div class="bubble ai" id="wait">جاري التفكير...</div>`;
+  document.querySelector('#prompt').value = '';
+  try {
+    const data = await api('ai/chat', {
+      prompt, mode,
+      subject: document.querySelector('#subject')?.value || '',
+      level: document.querySelector('#level')?.value || '',
+      attachment
+    });
+    document.querySelector('#wait').textContent = data.text;
+    me = data.user;
+    log.scrollTop = log.scrollHeight;
+  } catch (error) {
+    document.querySelector('#wait').textContent = error.message;
+  }
+}
+
+async function conversationsPage() {
+  page = 'chats';
+  try {
+    const data = await api('conversations', null, 'GET');
+    conversations = data.conversations;
+  } catch (error) {
+    shell(`<div class="panel"><p class="notice">${escapeHtml(error.message)}</p></div>`);
+    return;
+  }
+  shell(`<div class="panel"><div class="row" style="justify-content:space-between"><h2>سجل المحادثات</h2><button class="btn" onclick="chat()">محادثة جديدة</button></div>
+    ${conversations.length ? conversations.map((conversation) => `<button class="nav" onclick="openConversation(${conversation.id})">${escapeHtml(conversation.title)}</button>`).join('') : '<p class="muted">لا توجد محادثات محفوظة بعد.</p>'}</div>`);
+}
+
+async function openConversation(id) {
+  try {
+    const data = await api('conversations/' + id + '/messages', null, 'GET');
+    page = 'chats';
+    shell(`<div class="panel"><button class="btn alt" onclick="go('chats')">← رجوع</button><h2>${escapeHtml(data.conversation.title)}</h2><div class="chatlog">${data.messages.map((message) => `<div class="bubble ${message.role === 'user' ? 'me' : 'ai'}">${escapeHtml(message.content)}</div>`).join('')}</div></div>`);
+  } catch (error) {
+    shell(`<div class="panel"><p class="notice">${escapeHtml(error.message)}</p></div>`);
+  }
+}
+
+async function account() {
+  page = 'account';
+  let activity = [];
+  try { activity = (await api('me/activity', null, 'GET')).transactions; } catch {}
+  shell(`<div class="panel"><h2>حسابي الشخصي</h2><p>الاسم: ${escapeHtml(me.name || '')}</p><p>البريد: ${escapeHtml(me.email || '')}</p><p>النقاط: ⭐ ${me.points ?? 0}</p></div>
+    <div class="panel"><h3>سجل النقاط</h3>${activity.length ? activity.map((item) => `<p>${escapeHtml(item.reason)} · ${item.amount > 0 ? '+' : ''}${item.amount} · الرصيد: ${item.balance_after} · ${escapeHtml(item.created_at)}</p>`).join('') : '<p class="muted">لا توجد عمليات مسجلة.</p>'}</div>`);
+}
+
+async function admin() {
+  if (me?.role !== 'developer') return home();
+  page = 'admin';
+  try {
+    const [stats, users] = await Promise.all([api('admin/stats', null, 'GET'), api('admin/users', null, 'GET')]);
+    shell(`<div class="stats"><div class="panel stat"><small>المستخدمون</small><strong>${stats.stats.users}</strong></div><div class="panel stat"><small>المحادثات</small><strong>${stats.stats.conversations}</strong></div><div class="panel stat"><small>الرسائل</small><strong>${stats.stats.messages}</strong></div></div>
+      <div class="panel"><h2>إدارة المستخدمين والنقاط</h2>${users.users.map((u) => `<div class="row" style="border-bottom:1px solid #34356b;padding:8px"><div style="flex:1"><b>${escapeHtml(u.name)}</b><br><small>${escapeHtml(u.email)} · ⭐ ${u.points} · ${u.role}</small></div><input id="points_${u.id}" class="input" type="number" style="max-width:120px" placeholder="± نقاط"><input id="reason_${u.id}" class="input" style="max-width:180px" placeholder="السبب"><button class="btn" onclick="adjustPoints(${u.id})">تعديل</button></div>`).join('')}</div>`);
+  } catch (error) {
+    shell(`<div class="panel"><p class="notice">${escapeHtml(error.message)}</p></div>`);
+  }
+}
+
+async function adjustPoints(id) {
+  const amount = Number(document.querySelector('#points_' + id).value);
+  const reason = document.querySelector('#reason_' + id).value;
+  try {
+    await api('admin/users/' + id + '/points', { amount, reason });
+    await admin();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function go(value) {
+  if (value === 'home') home();
+  else if (value === 'chat') chat();
+  else if (value === 'tools') shellTools();
+  else if (value === 'chats') conversationsPage();
+  else if (value === 'account') account();
+  else if (value === 'admin') admin();
+  else if (value === 'study') chat(true, 'study');
+}
+
+function shellTools() {
+  page = 'tools';
+  shell(`<h2 class="section-title">مركز الأدوات الذكية</h2><div class="tiles">${tools.map(([emoji,label,mode]) => `<div class="tile" onclick="openTool('${mode}')"><div class="emoji">${emoji}</div><h3>${label}</h3><p>تشغيل Gemini بنظام النقاط</p></div>`).join('')}</div>`);
+}
+
+(async () => {
+  if (!token) return auth();
+  try {
+    me = (await api('me', null, 'GET')).user;
+    home();
+  } catch {
+    logout();
+  }
+})();
+
+Object.assign(globalThis, { go, logout, authAction, forgotPassword, sendPrompt, openTool, openConversation, adjustPoints, chat });
