@@ -1,2 +1,46 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
 :root{--bg:#070817;--panel:#10132b;--panel2:#151a38;--line:#34316c;--purple:#8b35ff;--blue:#14b8ff;--pink:#df3dff;--gold:#ffc84a;--muted:#a6a9c8;--text:#f8f8ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#24205e 0,transparent 48%),var(--bg);color:var(--text);font-family:'Cairo',system-ui,sans-serif;min-height:100vh}.boot{height:100vh;display:grid;place-content:center;text-align:center;font-size:30px;font-weight:900}.boot b,.brand b{color:#c15bff}.boot span{font-size:13px;color:var(--muted);font-weight:400}.app{max-width:1180px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 20px}.brand{font-size:22px;font-weight:900;letter-spacing:.5px}.userpill,.chip{border:1px solid var(--line);border-radius:99px;padding:7px 13px;color:#d9d5ff;background:#10132b}.layout{display:grid;grid-template-columns:230px 1fr;gap:18px}.side,.panel,.tile,.hero,.authbox{background:linear-gradient(145deg,#141735ed,#0c1026f2);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 35px #0005}.side{padding:15px;height:max-content;position:sticky;top:12px}.nav{width:100%;border:0;background:transparent;color:#c7c9e7;text-align:right;padding:12px;border-radius:12px;font:600 14px Cairo;cursor:pointer}.nav.active,.nav:hover{background:linear-gradient(90deg,#6124c9aa,#142c67);color:white}.main{min-width:0}.hero{padding:24px;background:radial-gradient(circle at 85% 40%,#3d1a85 0,transparent 35%),linear-gradient(110deg,#10152f,#171044);margin-bottom:16px}.hero h1{font-size:clamp(23px,4vw,38px);margin:0 0 5px}.hero p{color:#c8c7e6;margin:0 0 15px}.stats,.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat,.tile{padding:16px}.stat strong{display:block;font-size:22px;color:#fff}.stat small,.muted{color:var(--muted)}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{cursor:pointer;transition:.2s;min-height:126px}.tile:hover{transform:translateY(-3px);border-color:#a45cff;box-shadow:0 0 22px #772dff33}.emoji{font-size:28px}.tile h3{margin:7px 0 2px;font-size:16px}.tile p{margin:0;color:var(--muted);font-size:12px}.section-title{margin:22px 0 12px;font-size:19px}.panel{padding:18px;margin-bottom:14px}.btn{border:0;border-radius:13px;padding:11px 17px;color:white;font:700 14px Cairo;background:linear-gradient(100deg,#852cff,#343bff);cursor:pointer}.btn.alt{background:#171a38;border:1px solid var(--line)}.btn.gold{background:linear-gradient(100deg,#ffb52e,#ffdc69);color:#241600}.input,textarea,select{width:100%;border:1px solid #46417e;background:#090d20;color:white;border-radius:12px;padding:13px;font:14px Cairo;outline:none;margin:6px 0}.input:focus,textarea:focus{border-color:#a55cff;box-shadow:0 0 0 3px #8b35ff22}textarea{min-height:110px;resize:vertical}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row .input{flex:1}.chatlog{height:340px;overflow:auto;padding:12px;background:#080b1b;border-radius:14px;margin:10px 0}.bubble{max-width:88%;padding:12px 14px;border-radius:15px;margin:8px 0;white-space:pre-wrap;line-height:1.8}.me{background:#45218a;margin-right:auto}.ai{background:#171c39;border:1px solid #34356b;margin-left:auto}.authwrap{min-height:100vh;display:grid;place-items:center;padding:18px}.authbox{width:min(440px,100%);padding:25px}.authbox h1{text-align:center}.authbox .brand{text-align:center;font-size:27px}.notice{color:#ffcf70;font-size:12px;line-height:1.8}.hidden{display:none!important}.footer{color:#777d9f;text-align:center;font-size:11px;padding:25px}.filelabel{display:inline-block;padding:9px 12px;border:1px dashed #6b5bb0;border-radius:12px;cursor:pointer}.badge{font-size:11px;background:#30205d;color:#d7baff;border-radius:30px;padding:4px 9px}@media(max-width:760px){.app{padding:10px}.layout{display:block}.side{position:static;display:flex;overflow:auto;padding:6px;margin-bottom:12px}.nav{white-space:nowrap;width:auto;padding:9px 12px}.stats{grid-template-columns:repeat(3,1fr);gap:7px}.stat{padding:10px}.stat strong{font-size:17px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{min-height:115px;padding:12px}.hero{padding:19px}.top{padding:8px 2px 13px}}
+
+/* Modern KAIROFORGE dashboard */
+.dashboard{max-width:900px;margin:0 auto}
+.dash-welcome{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.icon-btn{width:42px;height:42px;border:1px solid #302d68;border-radius:14px;background:#171a3d;color:#fff;font-size:20px}
+.profile-chip{display:flex;align-items:center;gap:9px;direction:rtl}
+.profile-chip>span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#b4a0ff,#6341d7);font-weight:900}
+.profile-chip div{display:flex;flex-direction:column;align-items:flex-start}
+.profile-chip small{color:#9da2c5;font-size:10px}
+.profile-chip b{font-size:13px}
+.smart-hero{min-height:260px;border-radius:28px;padding:42px 34px;background:radial-gradient(circle at 85% 25%,rgba(139,53,255,.42),transparent 28%),linear-gradient(135deg,#17143f 0%,#101326 58%,#25125c 100%);border:1px solid #3a3272;box-shadow:0 22px 60px #05061799;overflow:hidden}
+.hero-kicker{display:inline-block;color:#cabfff;font-size:12px;border:1px solid #5847a1;border-radius:30px;padding:5px 10px;margin-bottom:12px}
+.smart-hero h1{font-size:46px;line-height:1.12;margin:8px 0 10px}
+.smart-hero p{color:#b9bdd8;max-width:430px;margin:0 0 18px}
+.hero-start{font-size:15px;padding:12px 20px}
+.hero-start span{margin-right:12px}
+.dash-title{font-size:18px;margin:22px 0 12px}
+.action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.action-card{min-height:118px;border:1px solid #36356e;border-radius:18px;padding:15px;text-align:right;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;cursor:pointer}
+.action-card::after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-25px;top:-35px;filter:blur(8px);opacity:.3;background:currentColor}
+.action-card b{font-size:15px;z-index:1}.action-card small{color:#b6bad2;font-size:11px;margin-top:3px;z-index:1}
+.action-icon{position:absolute;left:14px;top:12px;font-size:19px;color:#e7e2ff;z-index:1}
+.action-card.purple{background:linear-gradient(145deg,#1c1747,#15152f)}.action-card.blue{background:linear-gradient(145deg,#18204f,#12152d)}.action-card.cyan{background:linear-gradient(145deg,#16364d,#11172b)}.action-card.pink{background:linear-gradient(145deg,#3a1748,#17142d)}.action-card.gold{background:linear-gradient(145deg,#45351a,#17142d)}.action-card.green{background:linear-gradient(145deg,#173d40,#11172b)}
+.recent-head{display:flex;align-items:center;justify-content:space-between}.recent-head button{border:0;background:none;color:#aaa1ef;cursor:pointer}
+.recent-card{width:100%;min-height:74px;border:1px solid #34356b;border-radius:18px;background:#11152e;color:#fff;display:flex;align-items:center;gap:12px;text-align:right;padding:12px 14px;cursor:pointer}
+.recent-card div{display:flex;flex-direction:column;flex:1}.recent-card small{color:#989dbc;margin-top:3px}.recent-icon{width:44px;height:44px;border-radius:14px;background:#292052;display:grid;place-items:center}
+
+@media(max-width:760px){
+  .app{padding:8px 10px 82px}
+  .top{display:none}
+  .layout{display:block}
+  .main{padding:0}
+  .side{position:fixed;z-index:20;bottom:8px;left:8px;right:8px;height:64px;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;border-radius:18px;padding:5px;margin:0;background:#15172fe8!important;backdrop-filter:blur(14px)}
+  .side .nav{display:none}.side .nav:nth-child(1),.side .nav:nth-child(2),.side .nav:nth-child(3),.side .nav:nth-child(4){display:block;white-space:normal;text-align:center;padding:8px 3px;font-size:10px}
+  .dashboard{max-width:none}
+  .smart-hero{min-height:230px;border-radius:22px;padding:30px 22px}
+  .smart-hero h1{font-size:38px}
+  .smart-hero p{font-size:13px}
+  .action-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .action-card{min-height:104px;border-radius:16px;padding:12px}
+  .action-card b{font-size:13px}
+  .dash-title{font-size:16px}
+  .recent-card{margin-bottom:8px}
+}

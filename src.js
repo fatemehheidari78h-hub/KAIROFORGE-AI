@@ -57,9 +57,29 @@ function shell(content) {
 
 function home() {
   page = 'home';
-  shell(`<section class="hero"><span class="badge">منصة ذكاء اصطناعي متكاملة</span><h1>أهلاً ${escapeHtml(me.name || 'بك')} 👋</h1><p>اصنع، تعلّم، حلّل، وابتكر — أدواتك الذكية في مكان واحد.</p><button class="btn" onclick="go('chat')">ابدأ المحادثة ←</button></section>
-    <div class="stats"><div class="panel stat"><small>الرصيد</small><strong>⭐ ${me.points ?? 0}</strong></div><div class="panel stat"><small>الحساب</small><strong>${me.role === 'developer' ? 'مطوّر' : 'نشط'}</strong></div><div class="panel stat"><small>الخطة</small><strong>AI</strong></div></div>
-    <h2 class="section-title">أدواتك الذكية</h2><div class="tiles">${tools.map(([emoji,label,mode]) => `<div class="tile" onclick="openTool('${mode}')"><div class="emoji">${emoji}</div><h3>${label}</h3><p>تعمل عبر Gemini من السيرفر الآمن</p></div>`).join('')}</div>`);
+  shell(`<section class="dashboard">
+    <div class="dash-welcome">
+      <button class="icon-btn">☰</button>
+      <div class="profile-chip"><span>${escapeHtml(me.name?.[0] || 'ض')}</span><div><small>مرحباً</small><b>${escapeHtml(me.name || 'ضيف')}</b></div></div>
+    </div>
+    <div class="smart-hero">
+      <span class="hero-kicker">مساعدك الذكي</span>
+      <h1>مساعدة ذكية<br>في لحظاتك</h1>
+      <p>اكتب، حلل، ترجم، أو أنشئ أفكارك خلال ثوانٍ.</p>
+      <button class="btn hero-start" onclick="go('chat')">ابدأ محادثة <span>←</span></button>
+    </div>
+    <h2 class="dash-title">ماذا تريد أن تنشئ؟</h2>
+    <div class="action-grid">
+      <button class="action-card purple" onclick="openTool('writing')"><span class="action-icon">✦</span><b>إنشاء صورة</b><small>تصميم بصري ذكي</small></button>
+      <button class="action-card blue" onclick="openTool('chat')"><span class="action-icon">💬</span><b>محادثة ذكية</b><small>اسأل Gemini</small></button>
+      <button class="action-card cyan" onclick="openTool('writing')"><span class="action-icon">▦</span><b>إنشاء مستند</b><small>كتابة وتنظيم</small></button>
+      <button class="action-card pink" onclick="openTool('summarize')"><span class="action-icon">📄</span><b>تلخيص محتوى</b><small>استخراج النقاط</small></button>
+      <button class="action-card gold" onclick="openTool('code')"><span class="action-icon">‹/›</span><b>مساعد البرمجة</b><small>كتابة وإصلاح</small></button>
+      <button class="action-card green" onclick="openTool('translate')"><span class="action-icon">A文</span><b>ترجمة ذكية</b><small>عربي وإنجليزي</small></button>
+    </div>
+    <div class="recent-head"><h2 class="dash-title">المحادثات الحديثة</h2><button onclick="go('chats')">عرض الكل</button></div>
+    <button class="recent-card" onclick="go('chat')"><span class="recent-icon">💬</span><div><b>محادثة جديدة</b><small>ابدأ سؤالاً جديداً الآن</small></div><span>›</span></button>
+  </section>`);
 }
 
 function auth() {
