@@ -1,5 +1,6 @@
 const app = document.querySelector('#app');
-const apiBase = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const configuredApiUrl = localStorage.getItem('kf_api_url') || import.meta.env.VITE_API_URL || '';
+let apiBase = configuredApiUrl.replace(/\/$/, '');
 let token = localStorage.getItem('kf_token') || '';
 let me = null;
 let page = 'home';
@@ -62,6 +63,7 @@ function home() {
 
 function auth() {
   app.innerHTML = `<div class="authwrap"><div class="authbox"><div class="brand">♛ KAIROFORGE <b>AI</b></div><h1>مرحباً بك في عالم الذكاء</h1><p class="muted">سجّل دخولك أو أنشئ حساباً جديداً</p>
+    <input id="apiUrl" class="input" type="url" placeholder="رابط السيرفر، مثال: http://192.168.1.20:3000" value="${escapeHtml(localStorage.getItem('kf_api_url') || '')}">
     <input id="name" class="input" placeholder="الاسم (للتسجيل الجديد)" autocomplete="name">
     <input id="email" class="input" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
     <input id="password" class="input" type="password" placeholder="كلمة المرور" autocomplete="current-password">
@@ -71,6 +73,7 @@ function auth() {
 }
 
 async function authAction(action) {
+  saveApiUrl();
   const body = { name: document.querySelector('#name').value, email: document.querySelector('#email').value, password: document.querySelector('#password').value };
   try {
     const data = await api('auth/' + action, body);
@@ -83,7 +86,26 @@ async function authAction(action) {
   }
 }
 
+function saveApiUrl() {
+  const input = document.querySelector('#apiUrl');
+  const value = input?.value.trim().replace(/\/$/, '') || '';
+  if (value) {
+    try {
+      const url = new URL(value);
+      if (!['http:', 'https:'].includes(url.protocol)) throw new Error();
+    } catch {
+      document.querySelector('#msg').textContent = 'رابط السيرفر يجب أن يبدأ بـ http:// أو https://';
+      throw new Error('invalid API URL');
+    }
+    localStorage.setItem('kf_api_url', value);
+  } else {
+    localStorage.removeItem('kf_api_url');
+  }
+  apiBase = value;
+}
+
 async function forgotPassword() {
+  saveApiUrl();
   const email = document.querySelector('#email').value;
   try {
     await api('auth/forgot-password', { email });
