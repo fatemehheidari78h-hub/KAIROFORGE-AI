@@ -20,14 +20,15 @@ async function api(path, body, method = 'POST') {
   try {
     response = await fetch(apiBase + '/api/' + path, {
       method,
+      cache: 'no-store',
       headers: {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: 'Bearer ' + token } : {})
       },
       ...(body && method !== 'GET' ? { body: JSON.stringify(body) } : {})
     });
-  } catch {
-    throw new Error('لا يمكن الاتصال بالسيرفر. تحقق من الإنترنت وعنوان الخادم.');
+  } catch (error) {
+    throw new Error('لا يمكن الاتصال بالسيرفر. تحقق أن الهاتف على نفس الشبكة وأن عنوان الخادم يعمل. (' + (error?.message || 'Network error') + ')');
   }
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('application/json')) throw new Error('استجابة الخادم ليست JSON. تحقق من رابط الـ API.');
@@ -68,12 +69,17 @@ function auth() {
     <input id="email" class="input" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
     <input id="password" class="input" type="password" placeholder="كلمة المرور" autocomplete="current-password">
     <div class="row"><button class="btn" onclick="authAction('register')">إنشاء حساب</button><button class="btn alt" onclick="authAction('login')">تسجيل الدخول</button></div>
-    <button class="btn alt" style="width:100%;margin-top:8px" onclick="forgotPassword()">استعادة كلمة المرور</button>
+    <div class="row"><button class="btn alt" style="flex:1" onclick="testServer()">اختبار الاتصال</button><button class="btn alt" style="flex:1" onclick="forgotPassword()">استعادة كلمة المرور</button></div>
     <p id="msg" class="notice"></p></div></div>`;
 }
 
 async function authAction(action) {
-  saveApiUrl();
+  try {
+    saveApiUrl();
+  } catch (error) {
+    document.querySelector('#msg').textContent = error.message;
+    return;
+  }
   const body = { name: document.querySelector('#name').value, email: document.querySelector('#email').value, password: document.querySelector('#password').value };
   try {
     const data = await api('auth/' + action, body);
@@ -104,8 +110,28 @@ function saveApiUrl() {
   apiBase = value;
 }
 
+async function testServer() {
+  try {
+    saveApiUrl();
+  } catch (error) {
+    document.querySelector('#msg').textContent = error.message;
+    return;
+  }
+  try {
+    const data = await api('health', null, 'GET');
+    document.querySelector('#msg').textContent = data.ok ? 'الاتصال بالسيرفر ناجح.' : 'السيرفر متاح لكنه أعاد حالة غير متوقعة.';
+  } catch (error) {
+    document.querySelector('#msg').textContent = error.message;
+  }
+}
+
 async function forgotPassword() {
-  saveApiUrl();
+  try {
+    saveApiUrl();
+  } catch (error) {
+    document.querySelector('#msg').textContent = error.message;
+    return;
+  }
   const email = document.querySelector('#email').value;
   try {
     await api('auth/forgot-password', { email });
@@ -255,4 +281,4 @@ function shellTools() {
   }
 })();
 
-Object.assign(globalThis, { go, logout, authAction, forgotPassword, sendPrompt, openTool, openConversation, adjustPoints, chat });
+Object.assign(globalThis, { go, logout, authAction, forgotPassword, testServer, sendPrompt, openTool, openConversation, adjustPoints, chat });
