@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
+    "backup": "node scripts/backup-sqlite.js",
     "test": "node --test tests/*.test.js",
     "web:build": "vite build",
     "android:init": "npx cap add android",

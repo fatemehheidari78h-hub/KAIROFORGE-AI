@@ -34,6 +34,30 @@ npm start
 
 لا تضع مفاتيح Gemini في كود الواجهة أو مشروع Android.
 
+## النشر الدائم على Railway
+
+المستودع يتضمن `railway.json` لبناء الويب، وتشغيل Express، وفحص `/api/health` وإعادة التشغيل عند فشل الخدمة. النشر الفعلي يحتاج حساب Railway ومشروعاً ضمنه؛ لا يمكن إنشاء استضافة دائمة من رابط تحويل منفذ محلي.
+
+1. أنشئ مشروع Railway من مستودع GitHub هذا، واختر خدمة التطبيق من الفرع `main`.
+2. أضف Volume دائم للخدمة واربطه على `/data`.
+3. أضف Variables التالية في إعدادات الخدمة:
+   - `NODE_ENV=production`
+   - `DB_PATH=/data/kairoforge.sqlite`
+   - `JWT_SECRET`: سر عشوائي فريد بطول 32 محرفاً أو أكثر.
+   - `GEMINI_API_KEY`: مفتاح Gemini حقيقي؛ لا تضعه في GitHub أو APK.
+   - `ALLOWED_ORIGIN=https://localhost,http://localhost`، وأضف دومين الويب المنشور إن كان مختلفاً.
+   - `DEVELOPER_EMAILS`: بريد المطور، إن لزم.
+4. أنشئ نطاق Railway عامّاً للخدمة من Settings → Networking → Generate Domain.
+5. تحقق من `https://<domain>/api/health`، ثم ضع عنوان النطاق في GitHub Actions secret باسم `KAIROFORGE_API_URL` وأعد بناء APK.
+
+الخادم يرفض التشغيل في وضع production إذا غاب `JWT_SECRET` أو `GEMINI_API_KEY`. يحتفظ SQLite بالبيانات عبر إعادة التشغيل إذا كان `DB_PATH` على الـ Volume الدائم. Railway يوفر سجلات الخدمة وفحص الصحة؛ راقب استهلاك CPU والذاكرة والتكلفة من لوحة المشروع.
+
+### النسخ الاحتياطي والاستعادة
+
+ينشئ `npm run backup` نسخة SQLite متسقة في `BACKUP_DIR` (الافتراضي `./backups`). في Railway عيّن `BACKUP_DIR=/data/backups` وشغّل النسخ دورياً عبر مهمة مجدولة، ثم انسخ الناتج إلى تخزين خارجي منفصل؛ النسخة على الـ Volume نفسه ليست حماية من فقدانه بالكامل.
+
+للاستعادة، أوقف الخدمة، احتفظ بنسخة من ملف قاعدة البيانات الحالي، وانسخ ملف النسخة الاحتياطية إلى المسار `DB_PATH`، ثم أعد تشغيل الخدمة. اختبر الاستعادة دورياً على نسخة منفصلة قبل الاعتماد على النسخ الاحتياطي.
+
 ## استعادة كلمة المرور
 
 استعادة كلمة المرور لا ترسل رسائل وهمية. عيّن `PASSWORD_RESET_PROVIDER_URL` إلى نقطة HTTP حقيقية تقوم بإرسال البريد، وعيّن `PASSWORD_RESET_PROVIDER_KEY` إن كانت تتطلب Bearer. ترسل الخدمة:

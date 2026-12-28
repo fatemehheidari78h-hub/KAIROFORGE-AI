@@ -14,7 +14,18 @@ app.use(express.json({ limit: '12mb' }));
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
-  res.setHeader('Access-Control-Allow-Origin', process.env.ALLOWED_ORIGIN || '*');
+  const origins = (process.env.ALLOWED_ORIGIN || 'https://localhost,http://localhost')
+    .split(',').map((origin) => origin.trim()).filter(Boolean);
+  const requestOrigin = req.headers.origin;
+  const forwardedProto = req.get('x-forwarded-proto')?.split(',')[0] || req.protocol;
+  const sameOrigin = requestOrigin === `${forwardedProto}://${req.get('host')}`;
+  if (requestOrigin && !sameOrigin && !origins.includes(requestOrigin)) {
+    return res.status(403).json({ error: 'مصدر الطلب غير مسموح' });
+  }
+  if (requestOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', requestOrigin);
+    res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
@@ -103,6 +114,12 @@ if (!userColumns.includes('role')) db.exec("ALTER TABLE users ADD COLUMN role TE
 if (!userColumns.includes('is_active')) db.exec("ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1");
 
 const secret = process.env.JWT_SECRET;
+if (process.env.NODE_ENV === 'production' && (!secret || secret.length < 32)) {
+  throw new Error('Production requires a JWT_SECRET of at least 32 characters.');
+}
+if (process.env.NODE_ENV === 'production' && !process.env.GEMINI_API_KEY) {
+  throw new Error('Production requires GEMINI_API_KEY.');
+}
 if (!secret || secret.length < 32) console.warn('WARNING: Set JWT_SECRET to at least 32 random characters.');
 const jwtSecret = secret || 'development-only-change-this-secret';
 const sign = (u) => jwt.sign({ id: u.id, role: u.role }, jwtSecret, { expiresIn: '7d' });
@@ -147,7 +164,10 @@ if (devEmails.length) {
     devEmails.map(() => '?').join(',') + ')').run(...devEmails);
 }
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, app: 'KAIROFORGE AI ULTRA' }));
+app.get('/api/health', (_req, res) => {
+  db.prepare('SELECT 1').get();
+  res.json({ ok: true, app: 'KAIROFORGE AI ULTRA' });
+});
 
 app.post('/api/auth/register', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
   try {
